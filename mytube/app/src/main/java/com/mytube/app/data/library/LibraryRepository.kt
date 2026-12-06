@@ -14,11 +14,16 @@ import com.mytube.app.data.local.SubscriptionEntity
 import com.mytube.app.domain.VideoItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+
+data class ImportedChannel(val url: String, val name: String)
+
+data class ImportedWatch(val video: VideoItem, val watchedAt: Long?)
 
 enum class LibraryList(val label: String) {
     HISTORY("History"),
@@ -206,7 +211,72 @@ class LibraryRepository @Inject constructor(
         changed()
     }
 
+    /** True once there is any history or subscription to personalise the home feed with. */
+    fun observeHasPersonalData(): Flow<Boolean> = session.ownerId.flatMapLatest { o ->
+        combine(videos.observeAny(o, LibraryList.HISTORY.name), subscriptions.observe(o)) { h, s -> h || s.isNotEmpty() }
+    }
+
+    suspend fun recentHistory(limit: Int): List<VideoItem> =
+        videos.recent(owner, LibraryList.HISTORY.name, limit).map { it.toVideoItem() }
+
+    suspend fun historyIds(): Set<String> = videos.activeIds(owner, LibraryList.HISTORY.name).toSet()
+
+    // ---------- Import ----------
+
+    /** Subscribes to every channel not subscribed yet. Returns how many were added. */
+    suspend fun importSubscriptions(channels: List<ImportedChannel>): Int {
+        val t = now()
+        val existing = subscriptions.all(owner).mapTo(HashSet()) { it.channelKey }
+        val rows = channels
+            .map { channelKeyOf(it.url) to it }
+            .filter { (key, _) -> key !in existing }
+            .distinctBy { it.first }
+            .map { (key, c) -> SubscriptionEntity(owner, key, c.url, c.name, avatarUrl = null, subscribedAt = t, updatedAt = t) }
+        if (rows.isNotEmpty()) {
+            subscriptions.upsertAll(rows)
+            changed()
+        }
+        return rows.size
+    }
+
+    /**
+     * Adds watched videos that are not in the history yet, newest first. Entries without a
+     * date go below everything already there, in the order given.
+     */
+    suspend fun importHistory(entries: List<ImportedWatch>): Int {
+        val list = LibraryList.HISTORY.name
+        val t = now()
+        val existing = videos.activeIds(owner, list).toHashSet()
+        var undated = minOf(videos.oldestAddedAt(owner, list) ?: t, t)
+        val rows = entries.mapNotNull { e ->
+            val id = videoIdOf(e.video.url) ?: return@mapNotNull null
+            if (!existing.add(id)) return@mapNotNull null
+            val at = e.watchedAt ?: run { undated -= 1_000; undated }
+            e.video.toEntity(owner, list, id, at, positionMs = 0).copy(updatedAt = t)
+        }
+        if (rows.isNotEmpty()) {
+            videos.upsertAll(rows)
+            changed()
+        }
+        return rows.size
+    }
+
+    /** Fills in a channel picture. Call [flushChanges] once after a batch. */
+    suspend fun setSubscriptionAvatar(channelKey: String, avatarUrl: String) {
+        subscriptions.setAvatar(owner, channelKey, avatarUrl, now())
+    }
+
+    fun flushChanges() = changed()
+
     // ---------- Subscriptions feed cache ----------
+
+    suspend fun feedNow(): List<VideoItem> = feed.all(owner).map {
+        VideoItem(
+            url = it.url, title = it.title, uploaderName = it.uploaderName, uploaderUrl = it.uploaderUrl,
+            thumbnailUrl = it.thumbnailUrl, durationSec = it.durationSec, viewCount = it.viewCount,
+            uploadedText = it.uploadedText, uploadedAtMillis = it.uploadedAt, isLive = it.isLive, isShort = it.isShort,
+        )
+    }
 
     fun observeFeed() = session.ownerId.flatMapLatest { o -> feed.observe(o) }
         .map { rows ->

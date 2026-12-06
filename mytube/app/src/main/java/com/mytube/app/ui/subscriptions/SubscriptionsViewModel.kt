@@ -3,6 +3,7 @@ package com.mytube.app.ui.subscriptions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mytube.app.data.extractor.YouTubeRepository
+import com.mytube.app.data.importer.TakeoutImporter
 import com.mytube.app.data.library.LibraryRepository
 import com.mytube.app.data.local.SubscriptionEntity
 import com.mytube.app.domain.AppError
@@ -43,6 +44,7 @@ class SubscriptionsViewModel @Inject constructor(
     private val repo: YouTubeRepository,
     private val library: LibraryRepository,
     private val errors: ErrorMapper,
+    private val importer: TakeoutImporter,
 ) : ViewModel() {
 
     val subscriptions: StateFlow<List<SubscriptionEntity>?> = library.observeSubscriptions()
@@ -55,6 +57,8 @@ class SubscriptionsViewModel @Inject constructor(
     val status: StateFlow<FeedStatus> = _status.asStateFlow()
 
     init {
+        // Imported or synced channels may have no picture yet.
+        viewModelScope.launch { importer.fillMissingAvatars() }
         viewModelScope.launch {
             val last = library.feedLastFetched()
             if (last == null || System.currentTimeMillis() - last > STALE_MS) refresh()

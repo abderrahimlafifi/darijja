@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DeleteSweep
@@ -56,6 +57,7 @@ import com.mytube.app.data.settings.QUALITY_OPTIONS
 import com.mytube.app.data.settings.ThemeMode
 import com.mytube.app.ui.components.BackTopBar
 import com.mytube.app.ui.components.LoadingView
+import com.mytube.app.ui.importer.rememberTakeoutImport
 import com.mytube.app.ui.library.ConfirmDialog
 
 private enum class Dialog { THEME, QUALITY, REGION, LANGUAGE, CLEAR_HISTORY, SIGN_OUT }
@@ -73,6 +75,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
     val settings by viewModel.state.collectAsStateWithLifecycle()
     val auth by viewModel.authState.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<Dialog?>(null) }
+    val startImport = rememberTakeoutImport()
     val context = LocalContext.current
     val pipSupported = remember {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
@@ -98,6 +101,9 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
                 )
                 else -> Entry(Icons.AutoMirrored.Outlined.Login, "Sign in", "Sync your library across devices") { viewModel.signIn() }
             }
+
+            Section("YouTube")
+            Entry(Icons.Outlined.CloudDownload, "Import from YouTube", "Subscriptions and watch history, from Google Takeout") { startImport() }
 
             Section("Appearance")
             Entry(Icons.Outlined.DarkMode, "Theme", s.themeMode.label()) { dialog = Dialog.THEME }

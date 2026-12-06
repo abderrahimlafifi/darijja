@@ -7,13 +7,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -38,6 +42,7 @@ import com.mytube.app.ui.components.ErrorView
 import com.mytube.app.ui.components.LoadingView
 import com.mytube.app.ui.components.MainTopBar
 import com.mytube.app.ui.components.VideoCard
+import com.mytube.app.ui.importer.rememberTakeoutImport
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +59,7 @@ fun SubscriptionsScreen(
     val feed by viewModel.feed.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
     val scroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val startImport = rememberTakeoutImport()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
@@ -62,12 +68,21 @@ fun SubscriptionsScreen(
         val subs = subscriptions
         when {
             subs == null -> LoadingView(Modifier.padding(padding).fillMaxSize())
-            subs.isEmpty() -> EmptyView(
-                "No subscriptions yet",
-                "Open a channel and tap Subscribe. New videos from your channels will show up here.",
-                Icons.Outlined.Subscriptions,
-                Modifier.padding(padding),
-            )
+            subs.isEmpty() -> Column(
+                Modifier.padding(padding).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                EmptyView(
+                    "No subscriptions yet",
+                    "Open a channel and tap Subscribe, or bring your subscriptions over from YouTube. " +
+                        "New videos from your channels will show up here.",
+                    Icons.Outlined.Subscriptions,
+                )
+                FilledTonalButton(onClick = startImport) {
+                    Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("Import from YouTube", Modifier.padding(start = 8.dp))
+                }
+            }
             else -> PullToRefreshBox(
                 isRefreshing = status.refreshing,
                 onRefresh = viewModel::refresh,

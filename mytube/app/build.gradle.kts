@@ -103,6 +103,7 @@ ksp {
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs.nio)
+    testImplementation(libs.junit)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)

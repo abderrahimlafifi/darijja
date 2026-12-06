@@ -26,6 +26,18 @@ interface LibraryVideoDao {
     @Upsert
     suspend fun upsertAll(entities: List<LibraryVideoEntity>)
 
+    @Query("SELECT videoId FROM library_videos WHERE ownerId = :owner AND list = :list AND deleted = 0")
+    suspend fun activeIds(owner: String, list: String): List<String>
+
+    @Query("SELECT MIN(addedAt) FROM library_videos WHERE ownerId = :owner AND list = :list AND deleted = 0")
+    suspend fun oldestAddedAt(owner: String, list: String): Long?
+
+    @Query("SELECT * FROM library_videos WHERE ownerId = :owner AND list = :list AND deleted = 0 ORDER BY addedAt DESC LIMIT :limit")
+    suspend fun recent(owner: String, list: String, limit: Int): List<LibraryVideoEntity>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM library_videos WHERE ownerId = :owner AND list = :list AND deleted = 0)")
+    fun observeAny(owner: String, list: String): Flow<Boolean>
+
     @Query("UPDATE library_videos SET positionMs = :positionMs, updatedAt = :now, dirty = 1 WHERE ownerId = :owner AND list = 'HISTORY' AND videoId = :videoId")
     suspend fun updatePosition(owner: String, videoId: String, positionMs: Long, now: Long)
 
@@ -58,6 +70,12 @@ interface SubscriptionDao {
 
     @Upsert
     suspend fun upsert(entity: SubscriptionEntity)
+
+    @Upsert
+    suspend fun upsertAll(entities: List<SubscriptionEntity>)
+
+    @Query("UPDATE subscriptions SET avatarUrl = :avatarUrl, updatedAt = :now, dirty = 1 WHERE ownerId = :owner AND channelKey = :key")
+    suspend fun setAvatar(owner: String, key: String, avatarUrl: String, now: Long)
 
     @Query("SELECT * FROM subscriptions WHERE ownerId = :owner AND dirty = 1")
     suspend fun dirty(owner: String): List<SubscriptionEntity>
@@ -131,6 +149,9 @@ interface PlaylistDao {
 interface FeedDao {
     @Query("SELECT * FROM feed_cache WHERE ownerId = :owner ORDER BY COALESCE(uploadedAt, 0) DESC LIMIT 300")
     fun observe(owner: String): Flow<List<FeedVideoEntity>>
+
+    @Query("SELECT * FROM feed_cache WHERE ownerId = :owner ORDER BY COALESCE(uploadedAt, 0) DESC LIMIT 300")
+    suspend fun all(owner: String): List<FeedVideoEntity>
 
     @Query("SELECT MAX(fetchedAt) FROM feed_cache WHERE ownerId = :owner")
     suspend fun lastFetched(owner: String): Long?

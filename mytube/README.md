@@ -8,6 +8,8 @@ A personal YouTube client for Android, installed from an APK (not from Google Pl
 - **Background playback.** A `MediaSessionService` with a media notification (play/pause, next, previous, seek bar) and lock screen controls. Audio keeps playing with the screen off or the app minimized. There is also an **Audio only** mode (loads only the audio stream) and **Picture in Picture**.
 - **Your own account.** Email and password sign-up with email verification, sign-in, password reset and sign-out (Firebase Authentication). This is a MyTube account, not a Google account. You can also use the app without an account.
 - **Sync.** Subscriptions (with a subscriptions feed), playlists, watch history, liked videos and Watch later are stored in Room on the phone, work offline, and sync to Cloud Firestore when online.
+- **Import from YouTube.** Brings your YouTube subscriptions and the last 1000 videos of your watch history over from a [Google Takeout](https://takeout.google.com/takeout/custom/youtube) export (*Settings → Import from YouTube*, or the button on an empty Subscriptions tab). The file is read on the phone; MyTube never asks for your Google password.
+- **For you.** Home opens on suggestions made on the phone: new uploads from your subscriptions mixed with videos related to what you watched recently.
 - **Settings.** Default quality, dark/light theme, trending region and language, autoplay, resume, Picture in Picture, clear history, sign out.
 
 Package name: `com.mytube.app` · minSdk 24 (Android 7.0) · targetSdk 37
@@ -299,6 +301,8 @@ app/src/main/java/com/mytube/app/
 │   ├── library/     LibraryRepository (history, likes, Watch later, subscriptions, playlists)
 │   ├── auth/        Firebase email/password authentication
 │   ├── sync/        Firestore sync, WorkManager worker and scheduler
+│   ├── importer/    Google Takeout import (subscriptions, watch history)
+│   ├── recommend/   the "For you" home feed
 │   ├── settings/    DataStore preferences
 │   └── network/     connectivity
 ├── player/          PlaybackService (MediaSessionService), PlaybackManager (queue), stream selection

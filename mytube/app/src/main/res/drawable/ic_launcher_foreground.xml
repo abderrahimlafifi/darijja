@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- White rounded screen with a red play triangle -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,38h40a8,8 0,0 1,8 8v16a8,8 0,0 1,-8 8h-40a8,8 0,0 1,-8 -8v-16a8,8 0,0 1,8 -8z" />
+    <path
+        android:fillColor="#FFE53935"
+        android:pathData="M49,45.5L62,54L49,62.5Z" />
+</vector>

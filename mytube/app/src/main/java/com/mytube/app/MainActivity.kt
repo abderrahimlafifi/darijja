@@ -76,20 +76,16 @@ class MainActivity : ComponentActivity() {
     /** Settings: enter PiP when leaving the app while a video plays. */
     private var autoPip = true
 
-    /** PiP was closed while the activity was not visible: the user dismissed the window. */
-    private var pipClosedInBackground = false
-
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     private val pipListener = Consumer<PictureInPictureModeChangedInfo> { info ->
         pip.inPip = info.isInPictureInPictureMode
-        if (!info.isInPictureInPictureMode) {
-            if (lifecycle.currentState == Lifecycle.State.CREATED) {
-                playback.pause()
-            } else {
-                pipClosedInBackground = true
-            }
+        // The window was closed (by the user, or by the system when the screen locks) and the
+        // app is not coming back to the front: keep playing as audio, controlled from the
+        // notification and the lock screen. onStop skipped this while the window was open.
+        if (!info.isInPictureInPictureMode && !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            playback.setBackgroundMode(true)
         }
     }
 
@@ -169,17 +165,8 @@ class MainActivity : ComponentActivity() {
         syncScheduler.requestSync()
     }
 
-    override fun onResume() {
-        super.onResume()
-        pipClosedInBackground = false
-    }
-
     override fun onStop() {
         super.onStop()
-        if (pipClosedInBackground) {
-            pipClosedInBackground = false
-            playback.pause()
-        }
         // Nothing shows the video now (unless in PiP): keep the audio, stop decoding video.
         if (!pip.inPip) playback.setBackgroundMode(true)
         // Push resume positions and anything else changed in this session.

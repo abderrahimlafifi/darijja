@@ -4,24 +4,34 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.rememberNavController
+import com.mytube.app.ui.MainScaffold
+import com.mytube.app.ui.RootViewModel
+import com.mytube.app.ui.navigation.AppNavHost
 import com.mytube.app.ui.theme.MyTubeTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    private val rootViewModel: RootViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen().setKeepOnScreenCondition { rootViewModel.settings.value == null }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MyTubeTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    Box(contentAlignment = Alignment.Center) { Text("MyTube") }
+            val settings by rootViewModel.settings.collectAsStateWithLifecycle()
+            val online by rootViewModel.isOnline.collectAsStateWithLifecycle()
+            val s = settings ?: return@setContent
+            MyTubeTheme(themeMode = s.themeMode, dynamicColor = s.dynamicColor) {
+                val navController = rememberNavController()
+                MainScaffold(navController, online, miniPlayer = {}) {
+                    AppNavHost(navController)
                 }
             }
         }

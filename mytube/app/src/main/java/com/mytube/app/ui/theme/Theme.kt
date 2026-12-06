@@ -10,6 +10,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import com.mytube.app.data.settings.ThemeMode
 
 private val Red = Color(0xFFE53935)
 private val RedDark = Color(0xFFFF8A80)
@@ -61,8 +62,6 @@ private val DarkColors = darkColorScheme(
     surfaceContainerHighest = Color(0xFF363434),
     outline = Color(0xFFA08C89),
 )
-
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 @Composable
 fun MyTubeTheme(

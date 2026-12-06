@@ -29,11 +29,16 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.mytube.app.data.auth.AuthState
 import com.mytube.app.data.settings.SettingsRepository
+import com.mytube.app.data.sync.SyncScheduler
 import com.mytube.app.player.PlaybackManager
 import com.mytube.app.player.sameVideo
 import com.mytube.app.ui.MainScaffold
 import com.mytube.app.ui.RootViewModel
+import com.mytube.app.ui.auth.AuthScreen
+import com.mytube.app.ui.auth.VerifyEmailScreen
+import com.mytube.app.ui.components.LocalWatchProgress
 import com.mytube.app.ui.navigation.AppNavHost
 import com.mytube.app.ui.navigation.ChannelRoute
 import com.mytube.app.ui.navigation.PlaylistRoute
@@ -61,10 +66,14 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var playback: PlaybackManager
     @Inject lateinit var settingsRepository: SettingsRepository
+    @Inject lateinit var syncScheduler: SyncScheduler
 
     private val rootViewModel: RootViewModel by viewModels()
     private val pip = PipController()
     private val intents = Channel<Intent>(Channel.BUFFERED)
+
+    /** Settings: enter PiP when leaving the app while a video plays. */
+    private var autoPip = true
 
     /** PiP was closed while the activity was not visible: the user dismissed the window. */
     private var pipClosedInBackground = false
@@ -99,6 +108,12 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch {
                 snapshotFlow { pip.eligible to pip.aspectRatio }.collect { setPictureInPictureParams(pipParams()) }
             }
+            lifecycleScope.launch {
+                rootViewModel.settings.collect {
+                    autoPip = it?.autoPip ?: true
+                    setPictureInPictureParams(pipParams())
+                }
+            }
         }
         askNotificationPermissionOnFirstPlay()
 
@@ -106,8 +121,20 @@ class MainActivity : ComponentActivity() {
             val settings by rootViewModel.settings.collectAsStateWithLifecycle()
             val online by rootViewModel.isOnline.collectAsStateWithLifecycle()
             val s = settings ?: return@setContent
+            val authState by rootViewModel.authState.collectAsStateWithLifecycle()
+            val progress by rootViewModel.watchProgress.collectAsStateWithLifecycle()
             MyTubeTheme(themeMode = s.themeMode, dynamicColor = s.dynamicColor) {
-                CompositionLocalProvider(LocalPlayback provides playback, LocalPip provides pip) {
+                // The account gate: sign in (or choose to go without an account) before the app.
+                val auth = authState
+                if (auth is AuthState.NeedsVerification) {
+                    VerifyEmailScreen(auth.email)
+                } else if (auth == AuthState.SignedOut && !s.useWithoutAccount) {
+                    AuthScreen()
+                } else CompositionLocalProvider(
+                    LocalPlayback provides playback,
+                    LocalPip provides pip,
+                    LocalWatchProgress provides progress,
+                ) {
                     val navController = rememberNavController()
                     LaunchedEffect(navController) {
                         intents.receiveAsFlow().collect { handleIntent(it, navController) }
@@ -137,6 +164,8 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         playback.setBackgroundMode(false)
+        // Pick up changes made on other devices.
+        syncScheduler.requestSync()
     }
 
     override fun onResume() {
@@ -152,12 +181,14 @@ class MainActivity : ComponentActivity() {
         }
         // Nothing shows the video now (unless in PiP): keep the audio, stop decoding video.
         if (!pip.inPip) playback.setBackgroundMode(true)
+        // Push resume positions and anything else changed in this session.
+        if (!isChangingConfigurations) syncScheduler.requestSync(delaySeconds = 2)
     }
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         // Before Android 12 there is no auto-enter: do it when the user presses Home.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && pip.eligible) enterPip()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && autoPip && pip.eligible) enterPip()
     }
 
     override fun onDestroy() {
@@ -171,7 +202,7 @@ class MainActivity : ComponentActivity() {
             .setAspectRatio(Rational((ratio * 1000).toInt(), 1000))
             .apply {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    setAutoEnterEnabled(pip.eligible)
+                    setAutoEnterEnabled(autoPip && pip.eligible)
                     setSeamlessResizeEnabled(true)
                 }
             }

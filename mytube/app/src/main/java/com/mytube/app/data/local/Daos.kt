@@ -147,3 +147,52 @@ interface FeedDao {
         upsertAll(items)
     }
 }
+
+/** Moves the library kept without an account into the account that just signed in. */
+@Dao
+interface AccountDao {
+    @Query("UPDATE OR IGNORE library_videos SET ownerId = :uid, dirty = 1 WHERE ownerId = :from")
+    suspend fun moveVideos(from: String, uid: String)
+
+    @Query("UPDATE OR IGNORE subscriptions SET ownerId = :uid, dirty = 1 WHERE ownerId = :from")
+    suspend fun moveSubscriptions(from: String, uid: String)
+
+    @Query("UPDATE OR IGNORE playlists SET ownerId = :uid, dirty = 1 WHERE ownerId = :from")
+    suspend fun movePlaylists(from: String, uid: String)
+
+    @Query("UPDATE OR IGNORE playlist_videos SET ownerId = :uid WHERE ownerId = :from")
+    suspend fun movePlaylistVideos(from: String, uid: String)
+
+    @Query("DELETE FROM library_videos WHERE ownerId = :owner")
+    suspend fun deleteVideos(owner: String)
+
+    @Query("DELETE FROM subscriptions WHERE ownerId = :owner")
+    suspend fun deleteSubscriptions(owner: String)
+
+    @Query("DELETE FROM playlists WHERE ownerId = :owner")
+    suspend fun deletePlaylists(owner: String)
+
+    @Query("DELETE FROM playlist_videos WHERE ownerId = :owner")
+    suspend fun deletePlaylistVideos(owner: String)
+
+    @Query("DELETE FROM feed_cache WHERE ownerId = :owner")
+    suspend fun deleteFeed(owner: String)
+
+    @Query("SELECT (SELECT COUNT(*) FROM library_videos WHERE ownerId = :owner) + (SELECT COUNT(*) FROM subscriptions WHERE ownerId = :owner) + (SELECT COUNT(*) FROM playlists WHERE ownerId = :owner)")
+    suspend fun rowCount(owner: String): Int
+
+    /** Rows that already exist in the account win; the leftovers are dropped. */
+    @Transaction
+    suspend fun adopt(from: String, uid: String) {
+        moveVideos(from, uid)
+        moveSubscriptions(from, uid)
+        movePlaylists(from, uid)
+        movePlaylistVideos(from, uid)
+        deleteVideos(from)
+        deleteSubscriptions(from)
+        deletePlaylists(from)
+        deletePlaylistVideos(from)
+        deleteFeed(from)
+    }
+}
+

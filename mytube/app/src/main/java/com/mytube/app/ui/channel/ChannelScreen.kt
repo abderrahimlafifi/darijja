@@ -39,6 +39,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.mytube.app.domain.ChannelDetails
+import com.mytube.app.ui.library.SubscribeButton
 import com.mytube.app.domain.ContentItem
 import com.mytube.app.domain.VideoItem
 import com.mytube.app.ui.components.Avatar
@@ -66,9 +67,12 @@ fun ChannelScreen(
     onBack: () -> Unit,
     onOpen: (ContentItem) -> Unit,
     onVideoMore: (VideoItem) -> Unit,
-    subscribeButton: @Composable (ChannelDetails) -> Unit = {},
     viewModel: ChannelViewModel = hiltViewModel(),
 ) {
+    val subscribed by viewModel.subscribed.collectAsStateWithLifecycle()
+    val subscribeButton: @Composable (ChannelDetails) -> Unit = {
+        SubscribeButton(subscribed, onClick = viewModel::toggleSubscribe)
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val tab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val content by viewModel.tabContent.collectAsStateWithLifecycle()

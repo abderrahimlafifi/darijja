@@ -31,6 +31,10 @@ data class AppSettings(
     val autoplayNext: Boolean = true,
     val resumePlayback: Boolean = true,
     val notificationPermissionAsked: Boolean = false,
+    /** The user chose to use the app without an account (library stays on this device). */
+    val useWithoutAccount: Boolean = false,
+    /** Enter Picture in Picture when leaving the app while a video plays. */
+    val autoPip: Boolean = true,
 )
 
 @Singleton
@@ -46,6 +50,8 @@ class SettingsRepository @Inject constructor(
         val AUTOPLAY = booleanPreferencesKey("autoplay_next")
         val RESUME = booleanPreferencesKey("resume_playback")
         val NOTIF_ASKED = booleanPreferencesKey("notification_permission_asked")
+        val NO_ACCOUNT = booleanPreferencesKey("use_without_account")
+        val AUTO_PIP = booleanPreferencesKey("auto_pip")
     }
 
     val settings: Flow<AppSettings> = dataStore.data
@@ -60,6 +66,8 @@ class SettingsRepository @Inject constructor(
                 autoplayNext = p[Keys.AUTOPLAY] ?: true,
                 resumePlayback = p[Keys.RESUME] ?: true,
                 notificationPermissionAsked = p[Keys.NOTIF_ASKED] ?: false,
+                useWithoutAccount = p[Keys.NO_ACCOUNT] ?: false,
+                autoPip = p[Keys.AUTO_PIP] ?: true,
             )
         }
         .distinctUntilChanged()
@@ -74,6 +82,8 @@ class SettingsRepository @Inject constructor(
     suspend fun setAutoplayNext(enabled: Boolean) = dataStore.edit { it[Keys.AUTOPLAY] = enabled }
     suspend fun setResumePlayback(enabled: Boolean) = dataStore.edit { it[Keys.RESUME] = enabled }
     suspend fun setNotificationPermissionAsked() = dataStore.edit { it[Keys.NOTIF_ASKED] = true }
+    suspend fun setUseWithoutAccount(enabled: Boolean) = dataStore.edit { it[Keys.NO_ACCOUNT] = enabled }
+    suspend fun setAutoPip(enabled: Boolean) = dataStore.edit { it[Keys.AUTO_PIP] = enabled }
 
     /** Per-account sync bookmark: newest remote updatedAt already pulled, per collection. */
     suspend fun lastPulled(uid: String, collection: String): Long =

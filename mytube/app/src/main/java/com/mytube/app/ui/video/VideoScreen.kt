@@ -17,7 +17,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.WatchLater
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material.icons.outlined.WatchLater
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -54,6 +60,10 @@ import com.mytube.app.ui.components.ErrorView
 import com.mytube.app.ui.components.LoadingView
 import com.mytube.app.ui.components.Thumbnail
 import com.mytube.app.ui.components.VideoRow
+import com.mytube.app.ui.library.ActionChip
+import com.mytube.app.ui.library.SubscribeButton
+import com.mytube.app.ui.library.shareVideo
+import com.mytube.app.util.formatCount
 import com.mytube.app.ui.player.LocalPip
 import com.mytube.app.ui.player.LocalPlayback
 import com.mytube.app.ui.player.VideoPlayer
@@ -82,6 +92,10 @@ fun VideoScreen(
     val player by manager.player.collectAsStateWithLifecycle()
     val snapshot by rememberPlayerSnapshot(player)
     var showComments by remember { mutableStateOf(false) }
+    val liked by viewModel.liked.collectAsStateWithLifecycle()
+    val inWatchLater by viewModel.inWatchLater.collectAsStateWithLifecycle()
+    val subscribed by viewModel.subscribed.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val details = state.details
     val isCurrent = ui.current?.url?.let { sameVideo(it, viewModel.url) } == true
 
@@ -99,7 +113,7 @@ fun VideoScreen(
     }
 
     // Fullscreen: a button locks landscape; rotating the phone to landscape also fills the screen.
-    val activity = LocalContext.current.findActivity()
+    val activity = context.findActivity()
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var fullscreen by rememberSaveable { mutableStateOf(false) }
     val fillScreen = fullscreen || landscape || pip.inPip
@@ -169,7 +183,29 @@ fun VideoScreen(
                     state.error != null -> ErrorView(state.error!!, onRetry = { viewModel.load(forceRefresh = true) })
                     details != null -> LazyColumn(Modifier.fillMaxSize()) {
                         item { VideoTitleSection(details) }
-                        item { VideoChannelSection(details, onOpenChannel = { details.uploaderUrl?.let(onOpenChannel) }) {} }
+                        item {
+                            VideoChannelSection(details, onOpenChannel = { details.uploaderUrl?.let(onOpenChannel) }) {
+                                if (details.uploaderUrl != null) SubscribeButton(subscribed, onClick = viewModel::toggleSubscribe)
+                            }
+                        }
+                        item {
+                            VideoActionsRow {
+                                ActionChip(
+                                    if (liked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                                    if (details.likeCount > 0) formatCount(details.likeCount) else "Like",
+                                    selected = liked,
+                                    onClick = viewModel::toggleLike,
+                                )
+                                ActionChip(
+                                    if (inWatchLater) Icons.Filled.WatchLater else Icons.Outlined.WatchLater,
+                                    "Watch later",
+                                    selected = inWatchLater,
+                                    onClick = viewModel::toggleWatchLater,
+                                )
+                                ActionChip(Icons.AutoMirrored.Filled.PlaylistAdd, "Save") { onVideoMore(details.toVideoItem()) }
+                                ActionChip(Icons.Outlined.Share, "Share") { shareVideo(context, details.url, details.title) }
+                            }
+                        }
                         item { DescriptionCard(details, onLink) }
                         item {
                             CommentsTeaser(commentsCount, commentsDisabled) {

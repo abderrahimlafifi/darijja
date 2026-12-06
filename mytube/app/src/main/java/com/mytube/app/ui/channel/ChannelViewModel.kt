@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.mytube.app.data.extractor.YouTubeRepository
+import com.mytube.app.data.library.LibraryRepository
 import com.mytube.app.domain.AppError
 import com.mytube.app.domain.ChannelDetails
 import com.mytube.app.domain.ContentItem
@@ -18,7 +19,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -35,6 +38,7 @@ data class ChannelUiState(
 class ChannelViewModel @Inject constructor(
     private val repo: YouTubeRepository,
     private val errors: ErrorMapper,
+    private val library: LibraryRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -47,7 +51,22 @@ class ChannelViewModel @Inject constructor(
         .flatMapLatest { index -> pagerFor(index)?.state ?: flowOf(ListState(loading = false)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ListState())
 
+    /** Keyed on the channel's canonical URL so handle links (/@name) match too. */
+    val subscribed: StateFlow<Boolean> = state
+        .map { it.channel?.url }
+        .distinctUntilChanged()
+        .flatMapLatest { channel -> if (channel == null) flowOf(false) else library.isSubscribed(channel) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
     init { load() }
+
+    fun toggleSubscribe() {
+        val channel = state.value.channel ?: return
+        viewModelScope.launch {
+            if (subscribed.value) library.unsubscribe(channel.url)
+            else library.subscribe(channel.url, channel.name, channel.avatarUrl)
+        }
+    }
 
     fun load() {
         state.value = ChannelUiState()

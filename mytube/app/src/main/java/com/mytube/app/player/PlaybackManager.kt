@@ -172,6 +172,26 @@ class PlaybackManager @Inject constructor(
         whenAttached { loadIndex(index, startPositionMs) }
     }
 
+    /** Inserts [video] right after the current item, or plays it when nothing is queued. */
+    fun playNext(video: VideoItem) {
+        val s = _state.value
+        if (s.current == null) {
+            play(listOf(video))
+            return
+        }
+        val queue = s.queue.toMutableList()
+        val existing = queue.indexOfFirst { sameVideo(it.url, video.url) }
+        if (existing == s.index) return
+        var index = s.index
+        if (existing >= 0) {
+            queue.removeAt(existing)
+            if (existing < index) index--
+        }
+        queue.add(index + 1, video)
+        _state.update { it.copy(queue = queue, index = index) }
+        queuePlayer?.refreshCommands()
+    }
+
     fun isCurrent(url: String): Boolean {
         val current = _state.value.current ?: return false
         return sameVideo(current.url, url)

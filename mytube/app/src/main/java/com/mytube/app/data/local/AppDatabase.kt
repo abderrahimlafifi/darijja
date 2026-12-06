@@ -27,6 +27,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun subscriptions(): SubscriptionDao
     abstract fun playlists(): PlaylistDao
     abstract fun feed(): FeedDao
+    abstract fun account(): AccountDao
 }
 
 @Module
@@ -43,4 +44,5 @@ object DatabaseModule {
     @Provides fun subscriptionDao(db: AppDatabase) = db.subscriptions()
     @Provides fun playlistDao(db: AppDatabase) = db.playlists()
     @Provides fun feedDao(db: AppDatabase) = db.feed()
+    @Provides fun accountDao(db: AppDatabase) = db.account()
 }

@@ -30,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.mytube.app.data.extractor.videoIdOf
 import com.mytube.app.domain.ChannelItem
 import com.mytube.app.domain.ContentItem
 import com.mytube.app.domain.PlaylistItem
@@ -126,6 +128,16 @@ fun VideoItem.metaLine(includeUploader: Boolean = true): String = joinDot(
 
 /** Large card used in feeds: full width thumbnail, title and metadata. */
 @OptIn(ExperimentalFoundationApi::class)
+/** Watch progress (0..1) by video id, provided at the root from the history table. */
+val LocalWatchProgress = compositionLocalOf<Map<String, Float>> { emptyMap() }
+
+@Composable
+fun watchProgressOf(video: VideoItem, explicit: Float?): Float? {
+    if (explicit != null) return explicit
+    val id = remember(video.url) { videoIdOf(video.url) } ?: return null
+    return LocalWatchProgress.current[id]?.takeIf { it > 0.01f }
+}
+
 @Composable
 fun VideoCard(
     video: VideoItem,
@@ -140,7 +152,7 @@ fun VideoCard(
             .combinedClickable(onClick = onClick, onLongClick = onMore)
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Thumbnail(video.thumbnailUrl, Modifier.fillMaxWidth(), video.durationSec, video.isLive, progress)
+        Thumbnail(video.thumbnailUrl, Modifier.fillMaxWidth(), video.durationSec, video.isLive, watchProgressOf(video, progress))
         Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -185,7 +197,7 @@ fun VideoRow(
             .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Thumbnail(video.thumbnailUrl, Modifier.width(160.dp), video.durationSec, video.isLive, progress, cornerRadius = 8)
+        Thumbnail(video.thumbnailUrl, Modifier.width(160.dp), video.durationSec, video.isLive, watchProgressOf(video, progress), cornerRadius = 8)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(video.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)

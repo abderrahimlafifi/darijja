@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import com.mytube.app.domain.VideoItem
 import com.mytube.app.ui.channel.ChannelScreen
 import com.mytube.app.ui.home.HomeScreen
+import com.mytube.app.ui.player.LocalPlayback
 import com.mytube.app.ui.playlist.PlaylistScreen
 import com.mytube.app.ui.search.SearchScreen
 import com.mytube.app.ui.video.VideoScreen
@@ -22,6 +23,7 @@ import com.mytube.app.util.classifyLink
 @Composable
 fun AppNavHost(navController: NavHostController) {
     val uriHandler = LocalUriHandler.current
+    val playback = LocalPlayback.current
     val onVideoMore: (VideoItem) -> Unit = { }
     val onLink: (String) -> Unit = { url ->
         when (val target = classifyLink(url)) {
@@ -51,12 +53,17 @@ fun AppNavHost(navController: NavHostController) {
                 onVideoMore = onVideoMore,
             )
         }
-        composable<VideoRoute> {
+        composable<VideoRoute> { entry ->
             VideoScreen(
                 onOpen = { navController.openContent(it) },
                 onOpenChannel = { navController.navigate(ChannelRoute(it)) },
                 onVideoMore = onVideoMore,
                 onLink = onLink,
+                onBack = { navController.popBackStack() },
+                onFollowQueue = { url ->
+                    // Only the page on top follows the queue, not one leaving during a transition.
+                    if (navController.currentBackStackEntry?.id == entry.id) navController.openVideo(url)
+                },
             )
         }
         composable<ChannelRoute> {
@@ -72,7 +79,14 @@ fun AppNavHost(navController: NavHostController) {
                 onOpenVideo = { navController.openVideo(it.url) },
                 onVideoMore = onVideoMore,
                 onOpenChannel = { navController.navigate(ChannelRoute(it)) },
-                onPlayAll = { items, _, _ -> items.firstOrNull()?.let { navController.openVideo(it.url) } },
+                onPlayAll = { items, index, shuffle ->
+                    val queue = if (shuffle) items.shuffled() else items
+                    val start = if (shuffle) 0 else index
+                    queue.getOrNull(start)?.let { first ->
+                        playback.play(queue, start)
+                        navController.openVideo(first.url)
+                    }
+                },
             )
         }
     }

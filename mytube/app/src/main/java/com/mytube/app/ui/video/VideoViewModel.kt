@@ -9,10 +9,13 @@ import com.mytube.app.domain.AppError
 import com.mytube.app.domain.Comment
 import com.mytube.app.domain.Paged
 import com.mytube.app.domain.VideoDetails
+import com.mytube.app.domain.VideoItem
+import com.mytube.app.player.PlaybackManager
 import com.mytube.app.ui.components.ErrorMapper
 import com.mytube.app.ui.components.Pager
 import com.mytube.app.ui.components.attempt
 import com.mytube.app.ui.navigation.VideoRoute
+import com.mytube.app.util.parseStartSeconds
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +32,7 @@ data class VideoUiState(
 class VideoViewModel @Inject constructor(
     private val repo: YouTubeRepository,
     private val errors: ErrorMapper,
+    private val playback: PlaybackManager,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -50,6 +54,7 @@ class VideoViewModel @Inject constructor(
         more = { page -> repo.commentsMore(url, page).let { Paged(it.comments, it.nextPage) } },
     )
     private var commentsRequested = false
+    private var autoplayed = false
 
     init { load() }
 
@@ -57,9 +62,27 @@ class VideoViewModel @Inject constructor(
         _state.value = VideoUiState()
         viewModelScope.launch {
             attempt { repo.videoDetails(url, forceRefresh) }
-                .onSuccess { _state.value = VideoUiState(loading = false, details = it) }
+                .onSuccess { details ->
+                    _state.value = VideoUiState(loading = false, details = details)
+                    // Start playback the first time the page loads, unless this video is
+                    // already playing (opened from the mini player or a queue).
+                    if (!autoplayed) {
+                        autoplayed = true
+                        if (!playback.isCurrent(url)) play(details)
+                    }
+                }
                 .onFailure { _state.value = VideoUiState(loading = false, error = errors.map(it)) }
         }
+    }
+
+    /** Plays this video, followed by its related videos as the queue. */
+    fun play() {
+        _state.value.details?.let(::play)
+    }
+
+    private fun play(details: VideoDetails) {
+        val queue = listOf(details.toVideoItem()) + details.related.filterIsInstance<VideoItem>()
+        playback.play(queue, startIndex = 0, startPositionMs = parseStartSeconds(url)?.times(1000))
     }
 
     fun ensureComments() {

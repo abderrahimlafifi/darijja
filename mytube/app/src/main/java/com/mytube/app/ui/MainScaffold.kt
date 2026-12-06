@@ -71,7 +71,8 @@ fun MainScaffold(
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            Column {
+            // Off the top-level tabs there is no navigation bar to absorb the system bar inset.
+            Column(if (showBottomBar) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
                 AnimatedVisibility(!isOnline) {
                     Text(
                         "You're offline. Showing saved data.",
@@ -81,7 +82,6 @@ fun MainScaffold(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(MaterialTheme.colorScheme.errorContainer)
-                            .then(if (showBottomBar) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars))
                             .padding(6.dp),
                     )
                 }

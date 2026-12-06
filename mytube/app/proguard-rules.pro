@@ -28,3 +28,7 @@
 # Keep line numbers for readable crash logs.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# Protocol buffers (lite) used by NewPipeExtractor: fields are read reflectively.
+-keep class * extends com.google.protobuf.GeneratedMessageLite { *; }
+-dontwarn com.google.protobuf.**

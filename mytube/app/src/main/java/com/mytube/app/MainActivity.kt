@@ -48,6 +48,7 @@ import com.mytube.app.ui.player.LocalPip
 import com.mytube.app.ui.player.LocalPlayback
 import com.mytube.app.ui.player.MiniPlayer
 import com.mytube.app.ui.player.PipController
+import com.mytube.app.ui.settings.SettingsScreen
 import com.mytube.app.ui.theme.MyTubeTheme
 import com.mytube.app.util.LinkTarget
 import com.mytube.app.util.classifyLink
@@ -148,7 +149,7 @@ class MainActivity : ComponentActivity() {
                             if (!onVideoPage) MiniPlayer(onOpen = { navController.openVideo(it) })
                         },
                     ) {
-                        AppNavHost(navController)
+                        AppNavHost(navController, settingsScreen = { onBack -> SettingsScreen(onBack) })
                     }
                 }
             }

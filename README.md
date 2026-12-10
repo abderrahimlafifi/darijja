@@ -78,3 +78,6 @@ app/src/main/res/                                           theme, colors, launc
 ## Also in this repository
 
 [`file-converter/`](file-converter/README.md) is a separate web app that turns uploaded files into one PDF or one ZIP. It runs with Docker and doesn't affect the Android app.
+
+[`photo-pack/`](photo-pack/README.md) is a separate Android app, Photo Pack, that puts photos into one PDF or one ZIP.
+Its own workflow (`.github/workflows/photo-pack.yml`) publishes `PhotoPack.apk` in releases named "Photo Pack 1.0.N".

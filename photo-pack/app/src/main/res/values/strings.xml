@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Photo Pack</string>
+    <string name="share_target">Add to Photo Pack</string>
+    <string name="headline">Turn your photos into one PDF or ZIP</string>
+    <string name="subtitle">Pick your photos, put them in order, then tap a button.</string>
+    <string name="add_photos">Tap to add photos</string>
+    <string name="add_photos_hint">Choose as many as you like from your gallery.</string>
+    <string name="add_more">Add more</string>
+    <string name="clear">Clear</string>
+    <string name="to_pdf">Convert to PDF</string>
+    <string name="to_zip">Convert to ZIP</string>
+    <string name="two_parts">%1$s · %2$s</string>
+    <string name="list_separator">", "</string>
+    <string name="move_up">Move %1$s up</string>
+    <string name="move_down">Move %1$s down</string>
+    <string name="remove">Remove %1$s</string>
+    <string name="progress_pdf">Adding photo %1$d of %2$d…</string>
+    <string name="progress_zip">Packing photo %1$d of %2$d…</string>
+    <string name="saving">Saving to Downloads…</string>
+    <string name="saved_title">Saved to Downloads</string>
+    <string name="saved_toast">Saved %1$s to Downloads</string>
+    <string name="not_saved_title">Your file is ready</string>
+    <string name="not_saved_hint">It couldn\'t be saved to Downloads. Tap Share to keep a copy.</string>
+    <string name="open">Open</string>
+    <string name="share">Share</string>
+    <string name="share_title">Share file</string>
+    <string name="error_none_pdf">None of these photos could be read, so there\'s nothing to put in a PDF. Try Convert to ZIP instead.</string>
+    <string name="error_none_zip">None of these photos could be read. They may have been moved or deleted.</string>
+    <string name="error_write">Couldn\'t make the file. Make sure your phone has some free space, then try again.</string>
+    <string name="no_app">No app on this phone can open this file. Tap Share instead.</string>
+    <string name="no_picker">Couldn\'t open the photo picker on this phone.</string>
+    <string name="file_gone">This file is no longer here. Convert your photos again.</string>
+
+    <plurals name="photo_count">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="page_count">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <plurals name="skipped_pdf">
+        <item quantity="one">%1$d photo couldn\'t be added: %2$s. Try Convert to ZIP to keep it as it is.</item>
+        <item quantity="other">%1$d photos couldn\'t be added: %2$s. Try Convert to ZIP to keep them as they are.</item>
+    </plurals>
+    <plurals name="skipped_zip">
+        <item quantity="one">%1$d photo couldn\'t be read and was left out: %2$s.</item>
+        <item quantity="other">%1$d photos couldn\'t be read and were left out: %2$s.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,64 @@
+name: Build Photo Pack APK
+
+on:
+  push:
+    paths:
+      - "photo-pack/**"
+      - ".github/workflows/photo-pack.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: photo-pack
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install SDK platform 34 and build tools
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1)"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Test and build the APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk PhotoPack.apk
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhotoPack
+          path: photo-pack/PhotoPack.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: photo-pack-v1.0.${{ github.run_number }}
+          name: Photo Pack 1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: "false"
+          files: photo-pack/PhotoPack.apk
+          body: |
+            Photo Pack: put your photos into one PDF or one ZIP.
+            Works on Android 7 and newer. Download PhotoPack.apk below and open it on your phone.

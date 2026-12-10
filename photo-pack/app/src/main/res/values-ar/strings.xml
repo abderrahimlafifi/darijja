@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Photo Pack</string>
+    <string name="share_target">إضافة إلى Photo Pack</string>
+    <string name="headline">حوّل صورك إلى ملف PDF أو ZIP واحد</string>
+    <string name="subtitle">اختر صورك، رتّبها، ثم اضغط على أحد الزرين.</string>
+    <string name="add_photos">اضغط لإضافة الصور</string>
+    <string name="add_photos_hint">اختر ما تشاء من صور المعرض.</string>
+    <string name="add_more">إضافة المزيد</string>
+    <string name="clear">مسح الكل</string>
+    <string name="to_pdf">تحويل إلى PDF</string>
+    <string name="to_zip">تحويل إلى ZIP</string>
+    <string name="two_parts">%1$s · %2$s</string>
+    <string name="list_separator">"، "</string>
+    <string name="move_up">تحريك %1$s لأعلى</string>
+    <string name="move_down">تحريك %1$s لأسفل</string>
+    <string name="remove">إزالة %1$s</string>
+    <string name="progress_pdf">جارٍ إضافة الصورة %1$d من %2$d…</string>
+    <string name="progress_zip">جارٍ ضغط الصورة %1$d من %2$d…</string>
+    <string name="saving">جارٍ الحفظ في التنزيلات…</string>
+    <string name="saved_title">تم الحفظ في التنزيلات</string>
+    <string name="saved_toast">تم حفظ %1$s في التنزيلات</string>
+    <string name="not_saved_title">ملفك جاهز</string>
+    <string name="not_saved_hint">تعذّر حفظه في التنزيلات. اضغط «مشاركة» للاحتفاظ بنسخة.</string>
+    <string name="open">فتح</string>
+    <string name="share">مشاركة</string>
+    <string name="share_title">مشاركة الملف</string>
+    <string name="error_none_pdf">لم نتمكن من قراءة أي صورة من هذه الصور، فلا يوجد ما نضعه في ملف PDF. جرّب «تحويل إلى ZIP» بدلًا من ذلك.</string>
+    <string name="error_none_zip">لم نتمكن من قراءة أي صورة من هذه الصور. ربما نُقلت أو حُذفت.</string>
+    <string name="error_write">تعذّر إنشاء الملف. تأكد من وجود مساحة فارغة في هاتفك ثم حاول مرة أخرى.</string>
+    <string name="no_app">لا يوجد تطبيق على هاتفك يفتح هذا الملف. اضغط «مشاركة» بدلًا من ذلك.</string>
+    <string name="no_picker">تعذّر فتح منتقي الصور على هذا الهاتف.</string>
+    <string name="file_gone">لم يعد هذا الملف موجودًا. حوّل صورك مرة أخرى.</string>
+
+    <plurals name="photo_count">
+        <item quantity="zero">لا توجد صور</item>
+        <item quantity="one">صورة واحدة</item>
+        <item quantity="two">صورتان</item>
+        <item quantity="few">%d صور</item>
+        <item quantity="many">%d صورة</item>
+        <item quantity="other">%d صورة</item>
+    </plurals>
+    <plurals name="page_count">
+        <item quantity="zero">لا توجد صفحات</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%d صفحات</item>
+        <item quantity="many">%d صفحة</item>
+        <item quantity="other">%d صفحة</item>
+    </plurals>
+    <plurals name="skipped_pdf">
+        <item quantity="zero">تعذّرت إضافة %1$d صورة: %2$s. جرّب «تحويل إلى ZIP» للاحتفاظ بها كما هي.</item>
+        <item quantity="one">تعذّرت إضافة صورة واحدة: %2$s. جرّب «تحويل إلى ZIP» للاحتفاظ بها كما هي.</item>
+        <item quantity="two">تعذّرت إضافة صورتين: %2$s. جرّب «تحويل إلى ZIP» للاحتفاظ بهما كما هما.</item>
+        <item quantity="few">تعذّرت إضافة %1$d صور: %2$s. جرّب «تحويل إلى ZIP» للاحتفاظ بها كما هي.</item>
+        <item quantity="many">تعذّرت إضافة %1$d صورة: %2$s. جرّب «تحويل إلى ZIP» للاحتفاظ بها كما هي.</item>
+        <item quantity="other">تعذّرت إضافة %1$d صورة: %2$s. جرّب «تحويل إلى ZIP» للاحتفاظ بها كما هي.</item>
+    </plurals>
+    <plurals name="skipped_zip">
+        <item quantity="zero">تعذّرت قراءة %1$d صورة فلم تُضَف: %2$s.</item>
+        <item quantity="one">تعذّرت قراءة صورة واحدة فلم تُضَف: %2$s.</item>
+        <item quantity="two">تعذّرت قراءة صورتين فلم تُضافا: %2$s.</item>
+        <item quantity="few">تعذّرت قراءة %1$d صور فلم تُضَف: %2$s.</item>
+        <item quantity="many">تعذّرت قراءة %1$d صورة فلم تُضَف: %2$s.</item>
+        <item quantity="other">تعذّرت قراءة %1$d صورة فلم تُضَف: %2$s.</item>
+    </plurals>
+</resources>

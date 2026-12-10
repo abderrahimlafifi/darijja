@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    image: file-converter:latest
+    restart: unless-stopped
+    ports:
+      # Use "127.0.0.1:${APP_PORT:-8000}:8000" when a reverse proxy runs on the same host.
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+      MAX_FILES: ${MAX_FILES:-500}
+      FILE_TTL_MINUTES: ${FILE_TTL_MINUTES:-10}
+      PDF_PAGE_SIZE: ${PDF_PAGE_SIZE:-letter}
+      CONVERSION_WORKERS: ${CONVERSION_WORKERS:-2}
+      LIBREOFFICE_TIMEOUT_SECONDS: ${LIBREOFFICE_TIMEOUT_SECONDS:-180}

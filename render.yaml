@@ -1,0 +1,21 @@
+# Render Blueprint for the PDF & ZIP converter in file-converter/.
+# In Render: New > Blueprint, pick this repository, and confirm.
+services:
+  - type: web
+    name: file-converter
+    runtime: docker
+    rootDir: file-converter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: MAX_UPLOAD_MB
+        value: "100"
+      - key: FILE_TTL_MINUTES
+        value: "10"
+      - key: PDF_PAGE_SIZE
+        value: letter
+      # 512 MB instances (free and starter): one conversion at a time.
+      - key: CONVERSION_WORKERS
+        value: "1"

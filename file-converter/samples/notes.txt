@@ -1,0 +1,4 @@
+Sample text file
+
+Plain text becomes a PDF page with the same lines.
+Special characters work too: café, naïve, “quotes”, and $100.

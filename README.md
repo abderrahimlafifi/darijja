@@ -74,3 +74,7 @@ app/src/main/java/com/talktranslate/app/Translator.java     Google and MyMemory 
 app/src/main/res/                                           theme, colors, launcher icon
 .github/workflows/build.yml                                 builds the APK and publishes the release
 ```
+
+## Also in this repository
+
+[`file-converter/`](file-converter/README.md) is a separate web app that turns uploaded files into one PDF or one ZIP. It runs with Docker and doesn't affect the Android app.
